@@ -1,0 +1,51 @@
+name: File diff
+
+on:
+    pull_request:
+
+permissions:
+    contents: read
+    pull-requests: write # post and update the sticky comment
+
+jobs:
+    file-diff:
+        name: File diff
+        runs-on: ubuntu-latest
+        steps:
+            - name: Check out the pull request
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+              with:
+                  persist-credentials: false
+
+            - name: Check out the base branch
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+              with:
+                  ref: ${{ github.base_ref }}
+                  path: base
+                  persist-credentials: false
+
+            - name: Enable Corepack
+              run: corepack enable
+
+            - name: Set up Node
+              uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+              with:
+                  node-version: 26
+                  cache: yarn
+
+            - name: Build the pull request
+              run: yarn install --immutable && yarn build
+
+            - name: Build the base branch
+              working-directory: base
+              run: yarn install --immutable && yarn build
+
+            - name: Compare builds
+              uses: allonsy-studio/actions-file-diff@6fa762638bbf3ef7d8ea72f5eaab68c351926224 # v0.2.0
+              with:
+                  head-path: ${{ github.workspace }}
+                  base-path: ${{ github.workspace }}/base
+                  file-glob-pattern: |
+                      **/dist/**
+                      !base/**
+                      !**/node_modules/**
