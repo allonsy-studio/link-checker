@@ -45,6 +45,8 @@ jobs:
               with:
                   head-path: ${{ github.workspace }}
                   base-path: ${{ github.workspace }}/base
+                  # Built JS only, so sizes are enough.
+                  visual-diff: none
                   file-glob-pattern: |
                       **/dist/**
                       !base/**
