@@ -6,7 +6,7 @@ on:
         types: [opened, synchronize, reopened, closed]
 
 permissions:
-    contents: write # publish the visual diff to gh-pages/file-diff/
+    contents: write # publish the report to gh-pages/file-diff/
     pull-requests: write # post and update the sticky comment
 
 jobs:
@@ -52,7 +52,7 @@ jobs:
               with:
                   head-path: ${{ github.workspace }}
                   base-path: ${{ github.workspace }}/base
-                  # gh-pages has no Pages site yet, so publish without waiting for auto to detect one.
+                  # Publish to gh-pages without waiting for auto to find a Pages site.
                   visual-diff: branch
                   report-branch: gh-pages
                   report-path: file-diff
