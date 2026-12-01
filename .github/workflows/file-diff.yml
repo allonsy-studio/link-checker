@@ -2,9 +2,11 @@ name: File diff
 
 on:
     pull_request:
+        # closed removes the PR's report.
+        types: [opened, synchronize, reopened, closed]
 
 permissions:
-    contents: read
+    contents: write # publish the report to gh-pages/file-diff/
     pull-requests: write # post and update the sticky comment
 
 jobs:
@@ -18,6 +20,7 @@ jobs:
                   persist-credentials: false
 
             - name: Check out the base branch
+              if: github.event.action != 'closed'
               uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
               with:
                   ref: ${{ github.base_ref }}
@@ -25,18 +28,22 @@ jobs:
                   persist-credentials: false
 
             - name: Enable Corepack
+              if: github.event.action != 'closed'
               run: corepack enable
 
             - name: Set up Node
+              if: github.event.action != 'closed'
               uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
               with:
                   node-version: 26
                   cache: yarn
 
             - name: Build the pull request
+              if: github.event.action != 'closed'
               run: yarn install --immutable && yarn build
 
             - name: Build the base branch
+              if: github.event.action != 'closed'
               working-directory: base
               run: yarn install --immutable && yarn build
 
@@ -45,8 +52,10 @@ jobs:
               with:
                   head-path: ${{ github.workspace }}
                   base-path: ${{ github.workspace }}/base
-                  # Built JS only, so sizes are enough.
-                  visual-diff: none
+                  # Publish to gh-pages without waiting for auto to find a Pages site.
+                  visual-diff: branch
+                  report-branch: gh-pages
+                  report-path: file-diff
                   file-glob-pattern: |
                       **/dist/**
                       !base/**
