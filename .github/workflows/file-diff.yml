@@ -41,7 +41,7 @@ jobs:
               run: yarn install --immutable && yarn build
 
             - name: Compare builds
-              uses: allonsy-studio/actions-file-diff@6fa762638bbf3ef7d8ea72f5eaab68c351926224 # v0.2.0
+              uses: allonsy-studio/actions-file-diff@a1c3f2c8d07cb341a69c7c37ca2bed2fb12e665f # v0.4.0
               with:
                   head-path: ${{ github.workspace }}
                   base-path: ${{ github.workspace }}/base
